@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LCARS Tactical - Borg Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap');
+
+        /* STRICT RESET */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffcc99;
+            font-family: 'Oswald', sans-serif;
+            padding: 10px;
+            width: 100vw;
+            height: 100vh; 
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        h1 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 1.8rem;
+            color: #ff9966;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Setup Screen */
+        #setup-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; }
+        #setup-screen {
+            background-color: #1a1a1a; border-left: 30px solid #cc6666; border-radius: 30px 0 0 30px;
+            padding: 20px 40px; width: 100%; max-width: 750px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .setup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 2px solid #555; padding-bottom: 10px;}
+        .setup-body { display: flex; gap: 30px; align-items: flex-start; width: 100%; }
+        .setup-left { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .setup-right { flex: 1; display: flex; flex-direction: column; gap: 8px; border-left: 2px solid #555; padding-left: 30px; }
+
+        .input-group { display: flex; justify-content: space-between; align-items: center; }
+        label { font-size: 1.1rem; text-transform: uppercase; color: #ffcc99; }
+        input, select { background-color: #333; color: #fff; border: none; padding: 5px 10px; font-family: 'Oswald', sans-serif; font-size: 1.2rem; border-radius: 5px; width: 120px; text-align: center; transition: 0.3s; }
+        
+        /* Locked Input Style */
+        input:read-only { background-color: #111; color: #666; outline: 1px solid #333; }
+
+        .lcars-btn { background-color: #ff9933; color: #000; border: none; border-radius: 20px; padding: 10px; font-family: 'Oswald', sans-serif; font-size: 1.2rem; font-weight: 600; text-transform: uppercase; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .lcars-btn:active { transform: scale(0.98); }
+        .btn-override { background-color: #99ccff; font-size: 1rem; padding: 5px 15px; margin-top: 0; border-radius: 10px; }
+
+        /* Tracker Screen */
+        #tracker-screen { display: none; flex: 1; flex-direction: column; gap: 10px; width: 100%; min-height: 0; }
+        
+        .row { display: flex; gap: 10px; width: 100%; min-height: 0; justify-content: center; }
+        
+        .panel {
+            background-color: #0a0a0a; border-left: 20px solid; border-radius: 20px 0 0 20px;
+            padding: 5px 10px; text-align: center; flex: 1; display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center; position: relative; overflow: hidden;
+            min-width: 0; 
+        }
+        .panel::after {
+            content: ""; position: absolute; top: -50%; left: 0; width: 100%; height: 200%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0) 100%);
+            animation: scanline 8s linear infinite; pointer-events: none;
+        }
+        @keyframes scanline { 0% { transform: translateY(-50%); } 100% { transform: translateY(0%); } }
+
+        .panel-blue { border-color: #99ccff; color: #99ccff; }
+        .panel-orange { border-color: #ff9966; color: #ff9966; }
+        .panel-yellow { border-color: #ffcc66; color: #ffcc66; }
+        .panel-red { border-color: #cc6666; color: #cc6666; }
+        
+        .title { font-size: 1.2rem; font-weight: 600; text-transform: uppercase; margin-bottom: 2px; line-height: 1; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+        /* Progress Bars */
+        .bar-bg {
+            position: relative; width: 100%; height: 22px; background-color: #222; border-radius: 11px; 
+            margin-bottom: 2px; overflow: hidden; z-index: 1; box-shadow: inset 0 0 5px #000;
+        }
+        .bar-fill { height: 100%; width: 100%; transition: width 0.4s ease-out, background-color 0.4s; }
+        .bar-text { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 22px; line-height: 22px;
+            text-align: center; font-size: 1rem; font-weight: bold; color: #fff;
+            text-shadow: 1px 1px 3px #000, -1px -1px 3px #000, 0px 0px 5px #000; 
+        }
+        #bar-shields { background-color: #99ccff; }
+        #bar-hull { background-color: #ff9966; }
+
+        .number {
+            font-size: 3.5rem; font-weight: 600; line-height: 1; margin: 0 0 2px 0; color: #fff; z-index: 1;
+            animation: pulse 3s infinite alternate; transition: transform 0.1s ease-out, color 0.1s;
+        }
+        @keyframes pulse { 0% { opacity: 0.85; text-shadow: 0 0 2px currentColor; } 100% { opacity: 1; text-shadow: 0 0 15px currentColor; } }
+        .number.pop { transform: scale(1.3); color: #ffffff !important; text-shadow: 0 0 20px #fff; }
+
+        .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; z-index: 1; margin-bottom: 2px; }
+        .ctrl-btn { color: #000; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; padding: 3px 0; cursor: pointer; font-family: 'Oswald', sans-serif; transition: background-color 0.1s, transform 0.1s; width: 100%; }
+        .ctrl-btn:active { transform: scale(0.9); }
+        .btn-blue { background-color: #99ccff; } .btn-blue:active { background-color: #6699cc; }
+        .btn-orange { background-color: #ff9966; } .btn-orange:active { background-color: #cc6633; }
+        .btn-yellow { background-color: #ffcc66; } .btn-yellow:active { background-color: #cc9933; }
+        .btn-red { background-color: #cc6666; color: #fff;} .btn-red:active { background-color: #aa4444; }
+
+        /* Full Screen Alert Modals */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        #sphere-alert {
+            background-color: rgba(200, 0, 0, 0.9);
+            animation: flashAlert 1s infinite alternate;
+        }
+        @keyframes flashAlert { 0% { background-color: rgba(200, 0, 0, 0.85); } 100% { background-color: rgba(255, 30, 30, 0.95); } }
+        
+        #victory-alert {
+            background-color: rgba(0, 50, 150, 0.95);
+            animation: pulseVictory 2s infinite alternate;
+        }
+        @keyframes pulseVictory { 0% { background-color: rgba(0, 50, 150, 0.9); } 100% { background-color: rgba(0, 80, 200, 0.95); } }
+
+        @media (max-width: 650px) {
+            .setup-body { flex-direction: column; gap: 15px; }
+            .setup-right { border-left: none; border-top: 2px solid #555; padding-left: 0; padding-top: 15px; }
+            .number { font-size: 2.5rem; }
+            .title { font-size: 1rem; }
+            .ctrl-btn { font-size: 0.9rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="sphere-alert" class="modal">
+        <h1 style="color:#fff; font-size: 5rem; text-shadow: 0 0 20px #000;">CRITICAL ALERT</h1>
+        <h2 style="color:#fff; font-size: 2.5rem; text-shadow: 0 0 10px #000;">BORG SHIELDS OFFLINE</h2>
+        <h3 style="color:#ffcc99; font-size: 1.8rem; text-shadow: 0 0 10px #000;">BORG SPHERE LAUNCH DETECTED</h3>
+        <button class="lcars-btn" style="font-size: 1.5rem; padding: 15px 40px; margin-top: 30px; border: 3px solid #fff;" onclick="dismissAlert()">Acknowledge</button>
+    </div>
+
+    <div id="victory-alert" class="modal">
+        <h1 style="color:#ffcc66; font-size: 6rem; text-shadow: 0 0 20px #000;">VICTORY</h1>
+        <h2 style="color:#99ccff; font-size: 2.5rem; text-shadow: 0 0 10px #000;">THE BORG THREAT IS NEUTRALIZED</h2>
+        <h3 id="mvp-text" style="color:#fff; font-size: 2rem; margin-top: 20px; text-shadow: 0 0 10px #000;"></h3>
+        <button class="lcars-btn" style="font-size: 1.5rem; padding: 15px 40px; margin-top: 40px; border: 3px solid #fff; background-color: #99ccff; color: #000;" onclick="location.reload()">Start New Mission</button>
+    </div>
+
+    <h1>Tactical Status Display</h1>
+
+    <div id="setup-wrapper">
+        <div id="setup-screen">
+            <div class="setup-header">
+                <h2 style="color:#ff9933; text-transform:uppercase; margin: 0;">Mission Parameters</h2>
+                <button class="lcars-btn btn-override" id="btn-override" onclick="toggleOverride()">Mode: Auto (30/Officer)</button>
+            </div>
+            
+            <div class="setup-body">
+                <div class="setup-left">
+                    <div class="input-group">
+                        <label>Officers:</label>
+                        <select id="player-count" onchange="adjustPlayerInputs()">
+                            <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><label>Starting Shields:</label><input type="number" id="init-shields" value="90" readonly></div>
+                    <div class="input-group"><label>Starting Hull:</label><input type="number" id="init-hull" value="90" readonly></div>
+                </div>
+
+                <div class="setup-right" id="player-inputs-container"></div>
+            </div>
+            
+            <button class="lcars-btn" style="width: 100%; margin-top: 15px;" onclick="initializeTracker()">Initialize Console</button>
+        </div>
+    </div>
+
+    <div id="tracker-screen">
+        <div class="row" style="flex: 1.2;"> 
+            <div class="panel panel-blue">
+                <div class="title">Borg Shields</div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-shields"></div>
+                    <div class="bar-text" id="pct-shields">100%</div>
+                </div>
+                <div class="number" id="val-shields" style="color: #99ccff;">90</div>
+                <div class="controls">
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -10)">-10</button>
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -5)">-5</button>
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -1)">-1</button>
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 1)">+1</button>
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 5)">+5</button>
+                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 10)">+10</button>
+                    <button class="ctrl-btn btn-blue" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('shields')">CUSTOM +/-</button>
+                </div>
+            </div>
+
+            <div class="panel panel-orange">
+                <div class="title">Borg Hull</div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-hull"></div>
+                    <div class="bar-text" id="pct-hull">100%</div>
+                </div>
+                <div class="number" id="val-hull" style="color: #ff9966;">90</div>
+                <div class="controls">
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -10)">-10</button>
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -5)">-5</button>
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -1)">-1</button>
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 1)">+1</button>
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 5)">+5</button>
+                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 10)">+10</button>
+                    <button class="ctrl-btn btn-orange" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('hull')">CUSTOM +/-</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" style="flex: none;">
+            <div class="panel panel-red" style="flex-direction: row; justify-content: space-between; padding: 5px 15px; border-radius: 10px;">
+                <div class="title" style="margin: 0; width: auto;">End Phase</div>
+                <button class="ctrl-btn btn-red" id="btn-sphere-toggle" style="padding: 5px 15px; width: auto; display: none;" onclick="toggleSphereStatus()">Sphere Intact</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="ctrl-btn btn-blue" id="btn-regen-shields" style="padding: 5px 15px; width: auto;" onclick="triggerRegen('shields')">+ Shields</button>
+                    <button class="ctrl-btn btn-orange" id="btn-regen-hull" style="padding: 5px 15px; width: auto;" onclick="triggerRegen('hull')">+ Hull</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="players-container" style="flex: 1;"></div>
+    </div>
+
+    <script>
+        const stats = { shields: 90, hull: 90 };
+        const maxStats = { shields: 90, hull: 90 }; 
+        let numPlayers = 3;
+
+        let sphereLaunched = false;
+        let sphereDestroyed = false; 
+        let victoryAchieved = false;
+        let manualOverride = false;
+        
+        // Wake Lock Variable
+        let wakeLock = null;
+
+        window.onload = () => {
+            adjustPlayerInputs(); 
+        };
+
+        // Screen Wake Lock Function
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        console.log('Screen Wake Lock released');
+                    });
+                    console.log('Screen Wake Lock acquired');
+                }
+            } catch (err) {
+                console.error(`Wake Lock error: ${err.name}, ${err.message}`);
+            }
+        }
+
+        // Re-acquire wake lock if user switches tabs and comes back
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                await requestWakeLock();
+            }
+        });
+
+        function toggleOverride() {
+            manualOverride = !manualOverride;
+            const btn = document.getElementById('btn-override');
+            const inputShields = document.getElementById('init-shields');
+            const inputHull = document.getElementById('init-hull');
+
+            if (manualOverride) {
+                btn.innerText = "Mode: Manual Override";
+                btn.style.backgroundColor = "#cc6666"; 
+                inputShields.readOnly = false;
+                inputHull.readOnly = false;
+            } else {
+                btn.innerText = "Mode: Auto (30/Officer)";
+                btn.style.backgroundColor = "#99ccff"; 
+                inputShields.readOnly = true;
+                inputHull.readOnly = true;
+                calculateAutoStats(); 
+            }
+        }
+
+        function calculateAutoStats() {
+            if (!manualOverride) {
+                const autoValue = numPlayers * 30;
+                document.getElementById('init-shields').value = autoValue;
+                document.getElementById('init-hull').value = autoValue;
+            }
+        }
+
+        function adjustPlayerInputs() {
+            numPlayers = parseInt(document.getElementById('player-count').value);
+            
+            calculateAutoStats();
+
+            const container = document.getElementById('player-inputs-container');
+            container.innerHTML = ''; 
+            for (let i = 1; i <= numPlayers; i++) {
+                container.innerHTML += `
+                    <div class="input-group">
+                        <label>Officer ${i}:</label>
+                        <input type="text" id="init-p${i}" value="Player ${i}">
+                    </div>
+                `;
+            }
+        }
+
+        function initializeTracker() {
+            // Trigger the Screen Wake Lock now that the user has interacted with the app
+            requestWakeLock();
+
+            stats.shields = parseInt(document.getElementById('init-shields').value) || 0;
+            stats.hull = parseInt(document.getElementById('init-hull').value) || 0;
+            maxStats.shields = stats.shields;
+            maxStats.hull = stats.hull;
+
+            document.getElementById('val-shields').innerText = stats.shields;
+            document.getElementById('val-hull').innerText = stats.hull;
+
+            document.getElementById('bar-shields').style.width = '100%';
+            document.getElementById('bar-hull').style.width = '100%';
+            document.getElementById('pct-shields').innerText = '100%';
+            document.getElementById('pct-hull').innerText = '100%';
+
+            updateRegenButtons();
+
+            const playersContainer = document.getElementById('players-container');
+            playersContainer.innerHTML = ''; 
+
+            for (let i = 1; i <= numPlayers; i++) {
+                const playerName = document.getElementById(`init-p${i}`).value || `Player ${i}`;
+                stats[`p${i}`] = 0; 
+                playersContainer.innerHTML += `
+                    <div class="panel panel-yellow">
+                        <div class="title" title="${playerName}">${playerName}</div>
+                        <div class="number" id="val-p${i}" style="color: #ffcc66;">0</div>
+                        <div class="controls">
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -10)">-10</button>
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -5)">-5</button>
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -1)">-1</button>
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 1)">+1</button>
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 5)">+5</button>
+                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 10)">+10</button>
+                            <button class="ctrl-btn btn-yellow" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('p${i}')">CUSTOM +/-</button>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('setup-wrapper').style.display = 'none';
+            document.getElementById('tracker-screen').style.display = 'flex';
+        }
+
+        function toggleSphereStatus() {
+            sphereDestroyed = !sphereDestroyed;
+            const btn = document.getElementById('btn-sphere-toggle');
+            
+            if (sphereDestroyed) {
+                btn.innerText = "Sphere Destroyed";
+                btn.style.backgroundColor = "#ff3333";
+                btn.style.color = "#fff";
+            } else {
+                btn.innerText = "Sphere Intact";
+                btn.style.backgroundColor = "#cc6666";
+                btn.style.color = "#fff";
+            }
+            updateRegenButtons();
+        }
+
+        function updateRegenButtons() {
+            const multiplier = sphereDestroyed ? 2 : 1;
+            const healAmount = numPlayers * multiplier;
+            document.getElementById('btn-regen-shields').innerText = `+ Shields (${healAmount})`;
+            document.getElementById('btn-regen-hull').innerText = `+ Hull (${healAmount})`;
+        }
+
+        function triggerRegen(stat) {
+            const multiplier = sphereDestroyed ? 2 : 1;
+            const healAmount = numPlayers * multiplier;
+            updateVal(stat, healAmount);
+        }
+
+        function updateVal(stat, change) {
+            if (victoryAchieved) return; 
+
+            stats[stat] += change;
+            
+            if (stats[stat] < 0) stats[stat] = 0;
+            
+            if ((stat === 'shields' || stat === 'hull') && stats[stat] > maxStats[stat]) {
+                stats[stat] = maxStats[stat];
+            }
+            
+            const numberElement = document.getElementById(`val-${stat}`);
+            numberElement.innerText = stats[stat];
+
+            if (stat === 'shields' || stat === 'hull') {
+                let percentage = (stats[stat] / maxStats[stat]) * 100;
+                
+                const bar = document.getElementById(`bar-${stat}`);
+                bar.style.width = percentage + '%';
+                
+                document.getElementById(`pct-${stat}`).innerText = Math.round(percentage) + '%';
+
+                if (percentage <= 25) {
+                    bar.style.backgroundColor = '#ff3333';
+                    numberElement.style.color = '#ff3333';
+                } else {
+                    bar.style.backgroundColor = stat === 'shields' ? '#99ccff' : '#ff9966';
+                    numberElement.style.color = stat === 'shields' ? '#99ccff' : '#ff9966';
+                }
+
+                if (stat === 'shields' && stats.shields === 0 && !sphereLaunched) {
+                    sphereLaunched = true;
+                    document.getElementById('sphere-alert').style.display = 'flex';
+                    document.getElementById('btn-sphere-toggle').style.display = 'block'; 
+                }
+
+                if (stats.shields === 0 && stats.hull === 0 && !victoryAchieved) {
+                    triggerVictory();
+                }
+            }
+
+            numberElement.classList.remove('pop');
+            void numberElement.offsetWidth; 
+            numberElement.classList.add('pop');
+            setTimeout(() => { numberElement.classList.remove('pop'); }, 100); 
+        }
+
+        function customVal(stat) {
+            if (victoryAchieved) return;
+            let input = prompt("Enter custom amount (Use negative numbers for damage, e.g. -12):", "0");
+            
+            if (input === null || input.trim() === "") return; 
+            
+            let val = parseInt(input);
+            if (!isNaN(val)) {
+                updateVal(stat, val);
+            } else {
+                alert("Invalid input. Please enter a valid number.");
+            }
+        }
+
+        function triggerVictory() {
+            victoryAchieved = true;
+            
+            let maxDmg = -1;
+            let mvps = [];
+            
+            for (let i = 1; i <= numPlayers; i++) {
+                let pName = document.getElementById(`init-p${i}`).value || `Player ${i}`;
+                let pDmg = stats[`p${i}`];
+                
+                if (pDmg > maxDmg) {
+                    maxDmg = pDmg;
+                    mvps = [pName];
+                } else if (pDmg === maxDmg) {
+                    mvps.push(pName); 
+                }
+            }
+            
+            const mvpString = mvps.join(" & ");
+            document.getElementById('mvp-text').innerText = `FLEET COMMENDATION: ${mvpString} (${maxDmg} DMG DEALT)`;
+            document.getElementById('victory-alert').style.display = 'flex';
+        }
+
+        function dismissAlert() {
+            document.getElementById('sphere-alert').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
