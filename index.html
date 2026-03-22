@@ -54,7 +54,6 @@
         label { font-size: 1.1rem; text-transform: uppercase; color: #ffcc99; }
         input, select { background-color: #333; color: #fff; border: none; padding: 5px 10px; font-family: 'Oswald', sans-serif; font-size: 1.2rem; border-radius: 5px; width: 120px; text-align: center; transition: 0.3s; }
         
-        /* Locked Input Style */
         input:read-only { background-color: #111; color: #666; outline: 1px solid #333; }
 
         .lcars-btn { background-color: #ff9933; color: #000; border: none; border-radius: 20px; padding: 10px; font-family: 'Oswald', sans-serif; font-size: 1.2rem; font-weight: 600; text-transform: uppercase; cursor: pointer; margin-top: 10px; transition: 0.2s; }
@@ -97,52 +96,99 @@
             text-align: center; font-size: 1rem; font-weight: bold; color: #fff;
             text-shadow: 1px 1px 3px #000, -1px -1px 3px #000, 0px 0px 5px #000; 
         }
-        #bar-shields { background-color: #99ccff; }
-        #bar-hull { background-color: #ff9966; }
+        #bar-shields, #bar-sphereShields { background-color: #99ccff; }
+        #bar-hull, #bar-sphereHull { background-color: #ff9966; }
 
         .number {
-            font-size: 3.5rem; font-weight: 600; line-height: 1; margin: 0 0 2px 0; color: #fff; z-index: 1;
+            font-size: 3rem; font-weight: 600; line-height: 1; margin: 0 0 2px 0; color: #fff; z-index: 1;
             animation: pulse 3s infinite alternate; transition: transform 0.1s ease-out, color 0.1s;
         }
         @keyframes pulse { 0% { opacity: 0.85; text-shadow: 0 0 2px currentColor; } 100% { opacity: 1; text-shadow: 0 0 15px currentColor; } }
         .number.pop { transform: scale(1.3); color: #ffffff !important; text-shadow: 0 0 20px #fff; }
 
-        .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; z-index: 1; margin-bottom: 2px; }
-        .ctrl-btn { color: #000; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; padding: 3px 0; cursor: pointer; font-family: 'Oswald', sans-serif; transition: background-color 0.1s, transform 0.1s; width: 100%; }
-        .ctrl-btn:active { transform: scale(0.9); }
+        .controls { display: flex; gap: 8px; width: 100%; z-index: 1; margin-bottom: 2px; }
+        .ctrl-btn { color: #000; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; padding: 6px 0; cursor: pointer; font-family: 'Oswald', sans-serif; transition: background-color 0.1s, transform 0.1s; width: 100%; }
+        .ctrl-btn:active { transform: scale(0.95); }
         .btn-blue { background-color: #99ccff; } .btn-blue:active { background-color: #6699cc; }
         .btn-orange { background-color: #ff9966; } .btn-orange:active { background-color: #cc6633; }
         .btn-yellow { background-color: #ffcc66; } .btn-yellow:active { background-color: #cc9933; }
         .btn-red { background-color: #cc6666; color: #fff;} .btn-red:active { background-color: #aa4444; }
+
+        /* --- NEW SPHERE ROW SCALING --- */
+        #sphere-tracker-row .title { font-size: 0.95rem; }
+        #sphere-tracker-row .number { font-size: 2.2rem; margin-bottom: 0; }
+        #sphere-tracker-row .bar-bg { height: 16px; margin-bottom: 2px; }
+        #sphere-tracker-row .bar-text { height: 16px; line-height: 16px; font-size: 0.85rem; }
+        #sphere-tracker-row .ctrl-btn { font-size: 0.85rem; padding: 4px 0; }
 
         /* Full Screen Alert Modals */
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center;
         }
-        #sphere-alert {
-            background-color: rgba(200, 0, 0, 0.9);
-            animation: flashAlert 1s infinite alternate;
-        }
+        #sphere-alert { background-color: rgba(200, 0, 0, 0.9); animation: flashAlert 1s infinite alternate; }
         @keyframes flashAlert { 0% { background-color: rgba(200, 0, 0, 0.85); } 100% { background-color: rgba(255, 30, 30, 0.95); } }
         
-        #victory-alert {
-            background-color: rgba(0, 50, 150, 0.95);
-            animation: pulseVictory 2s infinite alternate;
-        }
+        #victory-alert { background-color: rgba(0, 50, 150, 0.95); animation: pulseVictory 2s infinite alternate; }
         @keyframes pulseVictory { 0% { background-color: rgba(0, 50, 150, 0.9); } 100% { background-color: rgba(0, 80, 200, 0.95); } }
+
+        /* Strike Modal Overlay */
+        #strike-modal { background-color: rgba(0, 0, 0, 0.85); }
+        .strike-box { background-color: #1a1a1a; border-left: 20px solid #ffcc66; border-radius: 20px 0 0 20px; padding: 20px 30px; width: 95%; max-width: 450px; display: flex; flex-direction: column; gap: 15px; text-align: left; }
+        .strike-box input { font-size: 2.5rem; width: 100%; max-width: 120px; padding: 10px; background-color: #000; color: #ff3333; font-weight: bold; border: 2px solid #555; text-align: center; }
+        
+        /* Updated Responsive Strike Buttons - Prevents Vertical Cutoff */
+        .strike-btn { 
+            padding: 10px 5px; 
+            font-size: 1.1rem; 
+            white-space: normal; 
+            line-height: 1.2; 
+            min-height: 60px; /* Forces enough height */
+            height: auto; /* Allows dynamic stretching if text stacks heavily */
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+        }
 
         @media (max-width: 650px) {
             .setup-body { flex-direction: column; gap: 15px; }
             .setup-right { border-left: none; border-top: 2px solid #555; padding-left: 0; padding-top: 15px; }
-            .number { font-size: 2.5rem; }
+            .number { font-size: 2.2rem; }
             .title { font-size: 1rem; }
-            .ctrl-btn { font-size: 0.9rem; }
+            .ctrl-btn { font-size: 0.9rem; padding: 4px 0;}
+            .strike-btn { font-size: 0.95rem; min-height: 55px; } 
+            
+            /* Mobile scaling for the sphere row */
+            #sphere-tracker-row .number { font-size: 1.8rem; }
         }
 
     </style>
 </head>
 <body>
+
+    <div id="strike-modal" class="modal">
+        <div class="strike-box">
+            <h2 id="strike-title" style="color: #ffcc66; font-size: 1.5rem; margin: 0; text-transform: uppercase;">TACTICAL STRIKE</h2>
+            
+            <div class="input-group" style="justify-content: flex-start; gap: 20px;">
+                <label style="color: #fff; font-size: 1.2rem;">DAMAGE YIELD:</label>
+                <input type="number" id="strike-amount" value="" placeholder="0">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+                <label style="color: #ccc; font-size: 0.9rem; letter-spacing: 1px;">SELECT TARGET TO LOG DAMAGE:</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="ctrl-btn btn-blue strike-btn" onclick="executeStrike('shields')">CUBE SHIELDS</button>
+                    <button class="ctrl-btn btn-orange strike-btn" onclick="executeStrike('hull')">CUBE HULL</button>
+                    <button class="ctrl-btn btn-blue strike-btn" id="btn-strike-sphereShields" onclick="executeStrike('sphereShields')" style="display: none;">SPHERE SHIELDS</button>
+                    <button class="ctrl-btn btn-orange strike-btn" id="btn-strike-sphereHull" onclick="executeStrike('sphereHull')" style="display: none;">SPHERE HULL</button>
+                </div>
+            </div>
+            
+            <button class="lcars-btn" style="background-color: #555; color: #fff; margin-top: 5px; width: 100%;" onclick="closeStrikeModal()">CANCEL</button>
+        </div>
+    </div>
 
     <div id="sphere-alert" class="modal">
         <h1 style="color:#fff; font-size: 5rem; text-shadow: 0 0 20px #000;">CRITICAL ALERT</h1>
@@ -189,38 +235,52 @@
     <div id="tracker-screen">
         <div class="row" style="flex: 1.2;"> 
             <div class="panel panel-blue">
-                <div class="title">Borg Shields</div>
+                <div class="title">Cube Shields</div>
                 <div class="bar-bg">
                     <div class="bar-fill" id="bar-shields"></div>
                     <div class="bar-text" id="pct-shields">100%</div>
                 </div>
                 <div class="number" id="val-shields" style="color: #99ccff;">90</div>
                 <div class="controls">
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -10)">-10</button>
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -5)">-5</button>
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', -1)">-1</button>
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 1)">+1</button>
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 5)">+5</button>
-                    <button class="ctrl-btn btn-blue" onclick="updateVal('shields', 10)">+10</button>
-                    <button class="ctrl-btn btn-blue" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('shields')">CUSTOM +/-</button>
+                    <button class="ctrl-btn btn-blue" onclick="customVal('shields')">MANUAL ADJUST +/-</button>
                 </div>
             </div>
 
             <div class="panel panel-orange">
-                <div class="title">Borg Hull</div>
+                <div class="title">Cube Hull</div>
                 <div class="bar-bg">
                     <div class="bar-fill" id="bar-hull"></div>
                     <div class="bar-text" id="pct-hull">100%</div>
                 </div>
                 <div class="number" id="val-hull" style="color: #ff9966;">90</div>
                 <div class="controls">
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -10)">-10</button>
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -5)">-5</button>
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', -1)">-1</button>
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 1)">+1</button>
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 5)">+5</button>
-                    <button class="ctrl-btn btn-orange" onclick="updateVal('hull', 10)">+10</button>
-                    <button class="ctrl-btn btn-orange" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('hull')">CUSTOM +/-</button>
+                    <button class="ctrl-btn btn-orange" onclick="customVal('hull')">MANUAL ADJUST +/-</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="sphere-tracker-row" style="display: none; flex: 0.8;"> 
+            <div class="panel panel-blue">
+                <div class="title" style="color: #fff;">Sphere Shields</div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-sphereShields"></div>
+                    <div class="bar-text" id="pct-sphereShields">100%</div>
+                </div>
+                <div class="number" id="val-sphereShields" style="color: #99ccff;">7</div>
+                <div class="controls">
+                    <button class="ctrl-btn btn-blue" onclick="customVal('sphereShields')">MANUAL ADJUST +/-</button>
+                </div>
+            </div>
+
+            <div class="panel panel-orange">
+                <div class="title" style="color: #fff;">Sphere Hull</div>
+                <div class="bar-bg">
+                    <div class="bar-fill" id="bar-sphereHull"></div>
+                    <div class="bar-text" id="pct-sphereHull">100%</div>
+                </div>
+                <div class="number" id="val-sphereHull" style="color: #ff9966;">7</div>
+                <div class="controls">
+                    <button class="ctrl-btn btn-orange" onclick="customVal('sphereHull')">MANUAL ADJUST +/-</button>
                 </div>
             </div>
         </div>
@@ -228,7 +288,6 @@
         <div class="row" style="flex: none;">
             <div class="panel panel-red" style="flex-direction: row; justify-content: space-between; padding: 5px 15px; border-radius: 10px;">
                 <div class="title" style="margin: 0; width: auto;">End Phase</div>
-                <button class="ctrl-btn btn-red" id="btn-sphere-toggle" style="padding: 5px 15px; width: auto; display: none;" onclick="toggleSphereStatus()">Sphere Intact</button>
                 <div style="display: flex; gap: 10px;">
                     <button class="ctrl-btn btn-blue" id="btn-regen-shields" style="padding: 5px 15px; width: auto;" onclick="triggerRegen('shields')">+ Shields</button>
                     <button class="ctrl-btn btn-orange" id="btn-regen-hull" style="padding: 5px 15px; width: auto;" onclick="triggerRegen('hull')">+ Hull</button>
@@ -240,8 +299,8 @@
     </div>
 
     <script>
-        const stats = { shields: 90, hull: 90 };
-        const maxStats = { shields: 90, hull: 90 }; 
+        const stats = { shields: 90, hull: 90, sphereShields: 7, sphereHull: 7 };
+        const maxStats = { shields: 90, hull: 90, sphereShields: 7, sphereHull: 7 }; 
         let numPlayers = 3;
 
         let sphereLaunched = false;
@@ -249,33 +308,21 @@
         let victoryAchieved = false;
         let manualOverride = false;
         
-        // Wake Lock Variable
         let wakeLock = null;
+        let currentStrikerId = null;
 
-        window.onload = () => {
-            adjustPlayerInputs(); 
-        };
+        window.onload = () => { adjustPlayerInputs(); };
 
-        // Screen Wake Lock Function
         async function requestWakeLock() {
             try {
                 if ('wakeLock' in navigator) {
                     wakeLock = await navigator.wakeLock.request('screen');
-                    wakeLock.addEventListener('release', () => {
-                        console.log('Screen Wake Lock released');
-                    });
-                    console.log('Screen Wake Lock acquired');
                 }
-            } catch (err) {
-                console.error(`Wake Lock error: ${err.name}, ${err.message}`);
-            }
+            } catch (err) { console.error(`Wake Lock error: ${err.name}, ${err.message}`); }
         }
 
-        // Re-acquire wake lock if user switches tabs and comes back
         document.addEventListener('visibilitychange', async () => {
-            if (wakeLock !== null && document.visibilityState === 'visible') {
-                await requestWakeLock();
-            }
+            if (wakeLock !== null && document.visibilityState === 'visible') { await requestWakeLock(); }
         });
 
         function toggleOverride() {
@@ -308,25 +355,16 @@
 
         function adjustPlayerInputs() {
             numPlayers = parseInt(document.getElementById('player-count').value);
-            
             calculateAutoStats();
-
             const container = document.getElementById('player-inputs-container');
             container.innerHTML = ''; 
             for (let i = 1; i <= numPlayers; i++) {
-                container.innerHTML += `
-                    <div class="input-group">
-                        <label>Officer ${i}:</label>
-                        <input type="text" id="init-p${i}" value="Player ${i}">
-                    </div>
-                `;
+                container.innerHTML += `<div class="input-group"><label>Officer ${i}:</label><input type="text" id="init-p${i}" value="Player ${i}"></div>`;
             }
         }
 
         function initializeTracker() {
-            // Trigger the Screen Wake Lock now that the user has interacted with the app
             requestWakeLock();
-
             stats.shields = parseInt(document.getElementById('init-shields').value) || 0;
             stats.hull = parseInt(document.getElementById('init-hull').value) || 0;
             maxStats.shields = stats.shields;
@@ -334,7 +372,6 @@
 
             document.getElementById('val-shields').innerText = stats.shields;
             document.getElementById('val-hull').innerText = stats.hull;
-
             document.getElementById('bar-shields').style.width = '100%';
             document.getElementById('bar-hull').style.width = '100%';
             document.getElementById('pct-shields').innerText = '100%';
@@ -353,13 +390,8 @@
                         <div class="title" title="${playerName}">${playerName}</div>
                         <div class="number" id="val-p${i}" style="color: #ffcc66;">0</div>
                         <div class="controls">
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -10)">-10</button>
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -5)">-5</button>
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', -1)">-1</button>
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 1)">+1</button>
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 5)">+5</button>
-                            <button class="ctrl-btn btn-yellow" onclick="updateVal('p${i}', 10)">+10</button>
-                            <button class="ctrl-btn btn-yellow" style="grid-column: span 3; font-size: 0.9rem;" onclick="customVal('p${i}')">CUSTOM +/-</button>
+                            <button class="ctrl-btn btn-yellow" style="flex: 3; font-size: 1.1rem; padding: 8px 0;" onclick="openStrikeModal('p${i}', '${playerName.replace(/'/g, "\\'")}')">LOG STRIKE</button>
+                            <button class="ctrl-btn btn-yellow" style="flex: 1; opacity: 0.7; font-size: 0.9rem;" onclick="customVal('p${i}')">EDIT</button>
                         </div>
                     </div>
                 `;
@@ -368,20 +400,39 @@
             document.getElementById('tracker-screen').style.display = 'flex';
         }
 
-        function toggleSphereStatus() {
-            sphereDestroyed = !sphereDestroyed;
-            const btn = document.getElementById('btn-sphere-toggle');
+        function openStrikeModal(playerId, playerName) {
+            currentStrikerId = playerId;
+            document.getElementById('strike-title').innerText = `STRIKE: ${playerName}`;
+            const amountInput = document.getElementById('strike-amount');
+            amountInput.value = '';
             
-            if (sphereDestroyed) {
-                btn.innerText = "Sphere Destroyed";
-                btn.style.backgroundColor = "#ff3333";
-                btn.style.color = "#fff";
-            } else {
-                btn.innerText = "Sphere Intact";
-                btn.style.backgroundColor = "#cc6666";
-                btn.style.color = "#fff";
+            if (sphereLaunched) {
+                document.getElementById('btn-strike-sphereShields').style.display = 'block';
+                document.getElementById('btn-strike-sphereHull').style.display = 'block';
             }
-            updateRegenButtons();
+
+            document.getElementById('strike-modal').style.display = 'flex';
+            amountInput.focus(); 
+        }
+
+        function closeStrikeModal() {
+            document.getElementById('strike-modal').style.display = 'none';
+            currentStrikerId = null;
+        }
+
+        function executeStrike(targetStat) {
+            const amountInput = document.getElementById('strike-amount').value;
+            const dmg = parseInt(amountInput);
+
+            if (isNaN(dmg) || dmg <= 0) {
+                alert("Please enter a valid damage number.");
+                return;
+            }
+
+            updateVal(targetStat, -dmg);
+            updateVal(currentStrikerId, dmg);
+
+            closeStrikeModal();
         }
 
         function updateRegenButtons() {
@@ -401,41 +452,42 @@
             if (victoryAchieved) return; 
 
             stats[stat] += change;
-            
             if (stats[stat] < 0) stats[stat] = 0;
-            
-            if ((stat === 'shields' || stat === 'hull') && stats[stat] > maxStats[stat]) {
+            if (['shields', 'hull', 'sphereShields', 'sphereHull'].includes(stat) && stats[stat] > maxStats[stat]) {
                 stats[stat] = maxStats[stat];
             }
             
             const numberElement = document.getElementById(`val-${stat}`);
             numberElement.innerText = stats[stat];
 
-            if (stat === 'shields' || stat === 'hull') {
+            if (['shields', 'hull', 'sphereShields', 'sphereHull'].includes(stat)) {
                 let percentage = (stats[stat] / maxStats[stat]) * 100;
-                
                 const bar = document.getElementById(`bar-${stat}`);
                 bar.style.width = percentage + '%';
-                
                 document.getElementById(`pct-${stat}`).innerText = Math.round(percentage) + '%';
 
                 if (percentage <= 25) {
                     bar.style.backgroundColor = '#ff3333';
                     numberElement.style.color = '#ff3333';
                 } else {
-                    bar.style.backgroundColor = stat === 'shields' ? '#99ccff' : '#ff9966';
-                    numberElement.style.color = stat === 'shields' ? '#99ccff' : '#ff9966';
+                    bar.style.backgroundColor = (stat === 'shields' || stat === 'sphereShields') ? '#99ccff' : '#ff9966';
+                    numberElement.style.color = (stat === 'shields' || stat === 'sphereShields') ? '#99ccff' : '#ff9966';
                 }
 
                 if (stat === 'shields' && stats.shields === 0 && !sphereLaunched) {
                     sphereLaunched = true;
                     document.getElementById('sphere-alert').style.display = 'flex';
-                    document.getElementById('btn-sphere-toggle').style.display = 'block'; 
+                    document.getElementById('sphere-tracker-row').style.display = 'flex'; 
                 }
 
-                if (stats.shields === 0 && stats.hull === 0 && !victoryAchieved) {
-                    triggerVictory();
+                if (stat === 'sphereHull' && stats.sphereHull === 0 && !sphereDestroyed) {
+                    sphereDestroyed = true;
+                    updateRegenButtons();
                 }
+
+                let cubeIsDead = stats.hull === 0;
+                let sphereIsDead = sphereLaunched ? (stats.sphereHull === 0) : true;
+                if (cubeIsDead && sphereIsDead && !victoryAchieved) triggerVictory();
             }
 
             numberElement.classList.remove('pop');
@@ -446,45 +498,30 @@
 
         function customVal(stat) {
             if (victoryAchieved) return;
-            let input = prompt("Enter custom amount (Use negative numbers for damage, e.g. -12):", "0");
-            
+            let input = prompt("Enter adjustment (Use negative numbers for damage, positive for heals):", "0");
             if (input === null || input.trim() === "") return; 
-            
             let val = parseInt(input);
-            if (!isNaN(val)) {
-                updateVal(stat, val);
-            } else {
-                alert("Invalid input. Please enter a valid number.");
-            }
+            if (!isNaN(val)) updateVal(stat, val);
+            else alert("Invalid input. Please enter a valid number.");
         }
 
         function triggerVictory() {
             victoryAchieved = true;
-            
             let maxDmg = -1;
             let mvps = [];
             
             for (let i = 1; i <= numPlayers; i++) {
                 let pName = document.getElementById(`init-p${i}`).value || `Player ${i}`;
                 let pDmg = stats[`p${i}`];
-                
-                if (pDmg > maxDmg) {
-                    maxDmg = pDmg;
-                    mvps = [pName];
-                } else if (pDmg === maxDmg) {
-                    mvps.push(pName); 
-                }
+                if (pDmg > maxDmg) { maxDmg = pDmg; mvps = [pName]; } 
+                else if (pDmg === maxDmg) { mvps.push(pName); }
             }
             
-            const mvpString = mvps.join(" & ");
-            document.getElementById('mvp-text').innerText = `FLEET COMMENDATION: ${mvpString} (${maxDmg} DMG DEALT)`;
+            document.getElementById('mvp-text').innerText = `FLEET COMMENDATION: ${mvps.join(" & ")} (${maxDmg} DMG DEALT)`;
             document.getElementById('victory-alert').style.display = 'flex';
         }
 
-        function dismissAlert() {
-            document.getElementById('sphere-alert').style.display = 'none';
-        }
+        function dismissAlert() { document.getElementById('sphere-alert').style.display = 'none'; }
     </script>
-
 </body>
 </html>
