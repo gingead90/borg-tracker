@@ -114,7 +114,7 @@
         .btn-yellow { background-color: #ffcc66; } .btn-yellow:active { background-color: #cc9933; }
         .btn-red { background-color: #cc6666; color: #fff;} .btn-red:active { background-color: #aa4444; }
 
-        /* --- NEW SPHERE ROW SCALING --- */
+        /* Sphere Row Scaling */
         #sphere-tracker-row .title { font-size: 0.95rem; }
         #sphere-tracker-row .number { font-size: 2.2rem; margin-bottom: 0; }
         #sphere-tracker-row .bar-bg { height: 16px; margin-bottom: 2px; }
@@ -137,14 +137,13 @@
         .strike-box { background-color: #1a1a1a; border-left: 20px solid #ffcc66; border-radius: 20px 0 0 20px; padding: 20px 30px; width: 95%; max-width: 450px; display: flex; flex-direction: column; gap: 15px; text-align: left; }
         .strike-box input { font-size: 2.5rem; width: 100%; max-width: 120px; padding: 10px; background-color: #000; color: #ff3333; font-weight: bold; border: 2px solid #555; text-align: center; }
         
-        /* Updated Responsive Strike Buttons - Prevents Vertical Cutoff */
         .strike-btn { 
             padding: 10px 5px; 
             font-size: 1.1rem; 
             white-space: normal; 
             line-height: 1.2; 
-            min-height: 60px; /* Forces enough height */
-            height: auto; /* Allows dynamic stretching if text stacks heavily */
+            min-height: 60px;
+            height: auto;
             display: flex; 
             align-items: center; 
             justify-content: center; 
@@ -158,8 +157,6 @@
             .title { font-size: 1rem; }
             .ctrl-btn { font-size: 0.9rem; padding: 4px 0;}
             .strike-btn { font-size: 0.95rem; min-height: 55px; } 
-            
-            /* Mobile scaling for the sphere row */
             #sphere-tracker-row .number { font-size: 1.8rem; }
         }
 
@@ -167,6 +164,7 @@
 </head>
 <body>
 
+    <!-- STRIKE ASSIGNMENT MODAL -->
     <div id="strike-modal" class="modal">
         <div class="strike-box">
             <h2 id="strike-title" style="color: #ffcc66; font-size: 1.5rem; margin: 0; text-transform: uppercase;">TACTICAL STRIKE</h2>
@@ -190,6 +188,7 @@
         </div>
     </div>
 
+    <!-- RED ALERT OVERLAY -->
     <div id="sphere-alert" class="modal">
         <h1 style="color:#fff; font-size: 5rem; text-shadow: 0 0 20px #000;">CRITICAL ALERT</h1>
         <h2 style="color:#fff; font-size: 2.5rem; text-shadow: 0 0 10px #000;">BORG SHIELDS OFFLINE</h2>
@@ -197,6 +196,7 @@
         <button class="lcars-btn" style="font-size: 1.5rem; padding: 15px 40px; margin-top: 30px; border: 3px solid #fff;" onclick="dismissAlert()">Acknowledge</button>
     </div>
 
+    <!-- VICTORY OVERLAY -->
     <div id="victory-alert" class="modal">
         <h1 style="color:#ffcc66; font-size: 6rem; text-shadow: 0 0 20px #000;">VICTORY</h1>
         <h2 style="color:#99ccff; font-size: 2.5rem; text-shadow: 0 0 10px #000;">THE BORG THREAT IS NEUTRALIZED</h2>
@@ -206,6 +206,7 @@
 
     <h1>Tactical Status Display</h1>
 
+    <!-- INITIALIZATION SCREEN -->
     <div id="setup-wrapper">
         <div id="setup-screen">
             <div class="setup-header">
@@ -232,7 +233,9 @@
         </div>
     </div>
 
+    <!-- TRACKING SCREEN -->
     <div id="tracker-screen">
+        <!-- Cube Stats Row -->
         <div class="row" style="flex: 1.2;"> 
             <div class="panel panel-blue">
                 <div class="title">Cube Shields</div>
@@ -259,6 +262,7 @@
             </div>
         </div>
 
+        <!-- Sphere Stats Row -->
         <div class="row" id="sphere-tracker-row" style="display: none; flex: 0.8;"> 
             <div class="panel panel-blue">
                 <div class="title" style="color: #fff;">Sphere Shields</div>
@@ -285,6 +289,7 @@
             </div>
         </div>
 
+        <!-- End Phase Regeneration Row -->
         <div class="row" style="flex: none;">
             <div class="panel panel-red" style="flex-direction: row; justify-content: space-between; padding: 5px 15px; border-radius: 10px;">
                 <div class="title" style="margin: 0; width: auto;">End Phase</div>
@@ -295,6 +300,7 @@
             </div>
         </div>
 
+        <!-- Player Row -->
         <div class="row" id="players-container" style="flex: 1;"></div>
     </div>
 
@@ -429,7 +435,31 @@
                 return;
             }
 
-            updateVal(targetStat, -dmg);
+            // Handle Shield Spill-Over Damage
+            if (targetStat === 'shields') {
+                if (dmg > stats.shields) {
+                    let overflow = dmg - stats.shields;
+                    if (stats.shields > 0) updateVal('shields', -stats.shields);
+                    updateVal('hull', -overflow);
+                } else {
+                    updateVal('shields', -dmg);
+                }
+            } 
+            else if (targetStat === 'sphereShields') {
+                if (dmg > stats.sphereShields) {
+                    let overflow = dmg - stats.sphereShields;
+                    if (stats.sphereShields > 0) updateVal('sphereShields', -stats.sphereShields);
+                    updateVal('sphereHull', -overflow);
+                } else {
+                    updateVal('sphereShields', -dmg);
+                }
+            } 
+            // Normal Hull Strikes
+            else {
+                updateVal(targetStat, -dmg);
+            }
+
+            // Always credit the player for the total damage dealt
             updateVal(currentStrikerId, dmg);
 
             closeStrikeModal();
